@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CIRPI SERVICE - Staff Portal</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:#0f172a;
+    color:white;
+}
+
+header{
+    text-align:center;
+    padding:40px;
+    background:linear-gradient(135deg,#2563eb,#7c3aed);
+}
+
+header h1{
+    font-size:3rem;
+}
+
+header p{
+    margin-top:10px;
+    opacity:0.9;
+}
+
+.container{
+    width:90%;
+    margin:auto;
+    padding:40px 0;
+}
+
+.staff-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+    gap:25px;
+}
+
+.card{
+    background:#1e293b;
+    border-radius:20px;
+    overflow:hidden;
+    transition:.4s;
+    box-shadow:0 10px 30px rgba(0,0,0,.3);
+}
+
+.card:hover{
+    transform:translateY(-10px);
+}
+
+.profile{
+    text-align:center;
+    padding:25px;
+}
+
+.profile img{
+    width:120px;
+    height:120px;
+    border-radius:50%;
+    border:4px solid #3b82f6;
+    object-fit:cover;
+}
+
+.profile h2{
+    margin-top:15px;
+}
+
+.role{
+    color:#60a5fa;
+    margin:8px 0;
+}
+
+.info{
+    padding:20px;
+}
+
+.info p{
+    margin:10px 0;
+}
+
+.social{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    margin-top:15px;
+}
+
+.social a{
+    color:white;
+    font-size:22px;
+    transition:.3s;
+}
+
+.social a:hover{
+    color:#60a5fa;
+}
+
+.project-btn{
+    display:block;
+    width:90%;
+    margin:20px auto;
+    text-align:center;
+    background:#2563eb;
+    color:white;
+    text-decoration:none;
+    padding:12px;
+    border-radius:10px;
+    font-weight:bold;
+    border:none;
+    cursor:pointer;
+    position:relative;
+}
+
+.project-btn::before{
+    content: "\f067";
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+    margin-right: 10px;
+    display: inline-block;
+}
+
+.project-btn:hover{
+    background:#1d4ed8;
+}
+
+.modal{
+    display:none;
+    position:fixed;
+    z-index:1000;
+    left:0;
+    top:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.6);
+    animation:fadeIn 0.3s ease;
+}
+
+.modal.active{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+@keyframes fadeIn{
+    from{ opacity:0; }
+    to{ opacity:1; }
+}
+
+.modal-content{
+    background:#1e293b;
+    border-radius:20px;
+    padding:40px;
+    width:90%;
+    max-width:600px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.5);
+    animation:slideUp 0.3s ease;
+    border:1px solid #2563eb;
+}
+
+@keyframes slideUp{
+    from{ transform:translateY(50px); opacity:0; }
+    to{ transform:translateY(0); opacity:1; }
+}
+
+.modal-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.modal-header h2{
+    color:#3b82f6;
+}
+
+.close-btn{
+    background:none;
+    border:none;
+    color:white;
+    font-size:28px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.close-btn:hover{
+    color:#ef4444;
+}
+
+.form-group{
+    margin-bottom:18px;
+}
+
+.form-group label{
+    display:block;
+    margin-bottom:6px;
+    color:#60a5fa;
+    font-weight:600;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select{
+    width:100%;
+    padding:12px;
+    border:1px solid #3b82f6;
+    border-radius:8px;
+    background:#0f172a;
+    color:white;
+    font-size:14px;
+    outline:none;
+    transition:0.3s;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus{
+    border-color:#60a5fa;
+    box-shadow:0 0 8px rgba(96,165,250,0.3);
+}
+
+.form-group textarea{
+    resize:vertical;
+    min-height:100px;
+}
+
+.submit-btn{
+    width:100%;
+    padding:14px;
+    background:linear-gradient(135deg,#2563eb,#7c3aed);
+    color:white;
+    border:none;
+    border-radius:8px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.submit-btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 8px 20px rgba(37,99,235,0.4);
+}
+
+.success-msg{
+    color:#22c55e;
+    text-align:center;
+    margin-top:15px;
+    font-weight:bold;
+}
+
+footer{
+    text-align:center;
+    padding:20px;
+    background:#020617;
+    margin-top:40px;
+}
+
+</style>
+</head>
+<body>
+
+<header>
+    <h1>CIRPI SERVICE</h1>
+    <p>Professional Staff & Project Management Portal</p>
+</header>
+
+<div class="container">
+
+<div class="staff-grid">
+
+<!-- STAFF CARD -->
+
+<div class="card">
+<div class="profile">
+<img src="/layout/H5.jpeg" alt="P. Hari Hara Suthan - ML Frontend Engineer">
+<h2>P.HARI HARA SUTHAN</h2>
+<p class="role">Software Developer</p>
+</div>
+
+<div class="info">
+<div class="social">
+<a href="#"><i class="fab fa-github"></i></a>
+<a href="#"><i class="fab fa-linkedin"></i></a>
+<a href="#"><i class="fas fa-envelope"></i></a>
+<a href="#"><i class="fas fa-phone"></i></a>
+</div>
+<button class="project-btn" onclick="openProjectModal('P.HARI HARA SUTHAN')">Add Project</button>
+</div>
+</div>
+
+<div class="card">
+<div class="profile">
+<img src="/layout/H11.jpeg" alt="K. Barathan - AI/UX Designer">
+<h2>K.BHARATHAN</h2>
+<p class="role">Project Engineer</p>
+</div>
+<div class="info">
+<div class="social">
+<a href="#"><i class="fab fa-github"></i></a>
+<a href="#"><i class="fab fa-linkedin"></i></a>
+<a href="#"><i class="fas fa-envelope"></i></a>
+<a href="#"><i class="fas fa-phone"></i></a>
+</div>
+<button class="project-btn" onclick="openProjectModal('K.BHARATHAN')">Add Project</button>
+</div>
+</div>
+
+<div class="card">
+<div class="profile">
+<img src="/layout/H10.jpeg" alt="R. Nithesh Kumar - AI Project Manager">
+<h2>R.NITHISH KUMAR</h2>
+<p class="role">Full Stack Developer</p>
+</div>
+<div class="info">
+<div class="social">
+<a href="#"><i class="fab fa-github"></i></a>
+<a href="#"><i class="fab fa-linkedin"></i></a>
+<a href="#"><i class="fas fa-envelope"></i></a>
+<a href="#"><i class="fas fa-phone"></i></a>
+</div>
+<button class="project-btn" onclick="openProjectModal('R.NITHISH KUMAR')">Add Project</button>
+</div>
+</div>
+
+<div class="card">
+<div class="profile">
+<img src="/layout/H6.jpeg" alt="K. Santhosh - Research Scientist">
+<h2>K.SANTHOSH</h2>
+<p class="role">Web Developer</p>
+</div>
+<div class="info">
+<div class="social">
+<a href="#"><i class="fab fa-github"></i></a>
+<a href="#"><i class="fab fa-linkedin"></i></a>
+<a href="#"><i class="fas fa-envelope"></i></a>
+<a href="#"><i class="fas fa-phone"></i></a>
+</div>
+<button class="project-btn" onclick="openProjectModal('K.SANTHOSH')">Add Project</button>
+</div>
+</div>
+
+<div class="card">
+<div class="profile">
+<img src="/layout/H7.jpeg" alt="A. Ithaya Kumar - Backend ML Engineer">
+<h2>ITHAYA KUMAR</h2>
+<p class="role">UI/UX Designer</p>
+</div>
+<div class="info">
+<div class="social">
+<a href="#"><i class="fab fa-github"></i></a>
+<a href="#"><i class="fab fa-linkedin"></i></a>
+<a href="#"><i class="fas fa-envelope"></i></a>
+<a href="#"><i class="fas fa-phone"></i></a>
+</div>
+<button class="project-btn" onclick="openProjectModal('ITHAYA KUMAR')">Add Project</button>
+</div>
+</div>
+
+<div class="card">
+<div class="profile">
+<img src="/layout/H4.jpeg" alt="A. Lokesh - Full Stack AI Engineer">
+<h2>A.LOKESH</h2>
+<p class="role">Frontend Developer</p>
+</div>
+<div class="info">
+<div class="social">
+<a href="#"><i class="fab fa-github"></i></a>
+<a href="#"><i class="fab fa-linkedin"></i></a>
+<a href="#"><i class="fas fa-envelope"></i></a>
+<a href="#"><i class="fas fa-phone"></i></a>
+</div>
+<button class="project-btn" onclick="openProjectModal('A.LOKESH')">Add Project</button>
+</div>
+</div>
+
+<div class="card">
+<div class="profile">
+<img src="/layout/H9.jpeg" alt="S. Fazil - Data Platform Lead">
+<h2>S.FAZIL</h2>
+<p class="role">Backend Developer</p>
+</div>
+<div class="info">
+<div class="social">
+<a href="#"><i class="fab fa-github"></i></a>
+<a href="#"><i class="fab fa-linkedin"></i></a>
+<a href="#"><i class="fas fa-envelope"></i></a>
+<a href="#"><i class="fas fa-phone"></i></a>
+</div>
+<button class="project-btn" onclick="openProjectModal('S.FAZIL')">Add Project</button>
+</div>
+</div>
+
+<div class="card">
+<div class="profile">
+<img src="/layout/H8.jpeg" alt="A. Johnson - Chief AI Architect">
+<h2>JOHNSON</h2>
+<p class="role">HR Manager</p>
+</div>
+<div class="info">
+<div class="social">
+<a href="#"><i class="fab fa-github"></i></a>
+<a href="#"><i class="fab fa-linkedin"></i></a>
+<a href="#"><i class="fas fa-envelope"></i></a>
+<a href="#"><i class="fas fa-phone"></i></a>
+</div>
+<button class="project-btn" onclick="openProjectModal('JOHNSON')">Add Project</button>
+</div>
+</div>
+
+<div class="card">
+<div class="profile">
+<h2>BHUVANESWARI</h2>
+<p class="role">Project Coordinator</p>
+</div>
+<div class="info">
+<div class="social">
+<a href="#"><i class="fab fa-github"></i></a>
+<a href="#"><i class="fab fa-linkedin"></i></a>
+<a href="#"><i class="fas fa-envelope"></i></a>
+<a href="#"><i class="fas fa-phone"></i></a>
+</div>
+<button class="project-btn" onclick="openProjectModal('BHUVANESWARI')">Add Project</button>
+</div>
+</div>
+
+<div class="card">
+<div class="profile">
+<h2>PRIYA</h2>
+<p class="role">Cyber Security Analyst</p>
+</div>
+<div class="info">
+<div class="social">
+<a href="#"><i class="fab fa-github"></i></a>
+<a href="#"><i class="fab fa-linkedin"></i></a>
+<a href="#"><i class="fas fa-envelope"></i></a>
+<a href="#"><i class="fas fa-phone"></i></a>
+</div>
+<button class="project-btn" onclick="openProjectModal('PRIYA')">Add Project</button>
+</div>
+</div>
+
+<div class="card">
+<div class="profile">
+<h2>KAVITHA</h2>
+<p class="role">Quality Analyst</p>
+</div>
+<div class="info">
+<div class="social">
+<a href="#"><i class="fab fa-github"></i></a>
+<a href="#"><i class="fab fa-linkedin"></i></a>
+<a href="#"><i class="fas fa-envelope"></i></a>
+<a href="#"><i class="fas fa-phone"></i></a>
+</div>
+<button class="project-btn" onclick="openProjectModal('KAVITHA')">Add Project</button>
+</div>
+</div>
+
+</div>
+</div>
+
+<!-- PROJECT SUBMISSION MODAL -->
+<div id="projectModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Add Your Project</h2>
+            <button class="close-btn" onclick="closeProjectModal()">&times;</button>
+        </div>
+        <form onsubmit="submitProject(event)">
+            <div class="form-group">
+                <label>Member Name</label>
+                <input type="text" id="memberName" readonly>
+            </div>
+            <div class="form-group">
+                <label>Project Title *</label>
+                <input type="text" id="projectTitle" required>
+            </div>
+            <div class="form-group">
+                <label>Project Description *</label>
+                <textarea id="projectDesc" required></textarea>
+            </div>
+            <div class="form-group">
+                <label>Technology Stack *</label>
+                <input type="text" id="projectTech" placeholder="e.g., React, Node.js, Python" required>
+            </div>
+            <div class="form-group">
+                <label>Project URL (GitHub/Portfolio)</label>
+                <input type="url" id="projectUrl" placeholder="https://github.com/username/project">
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select id="projectStatus">
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Under Review">Under Review</option>
+                </select>
+            </div>
+            <button type="submit" class="submit-btn">Submit Project</button>
+            <div class="success-msg" id="successMsg"></div>
+        </form>
+    </div>
+</div>
+
+<footer>
+    © 2026 CIRPI SERVICE | Staff Management Portal
+</footer>
+
+<script>
+let projects = JSON.parse(localStorage.getItem('projects')) || [];
+
+function openProjectModal(memberName) {
+    document.getElementById('memberName').value = memberName;
+    document.getElementById('projectTitle').value = '';
+    document.getElementById('projectDesc').value = '';
+    document.getElementById('projectTech').value = '';
+    document.getElementById('projectUrl').value = '';
+    document.getElementById('projectStatus').value = 'In Progress';
+    document.getElementById('successMsg').innerText = '';
+    document.getElementById('projectModal').classList.add('active');
+}
+
+function closeProjectModal() {
+    document.getElementById('projectModal').classList.remove('active');
+}
+
+const memberLinks = {
+    'P.HARIHARASUTHAN': {
+        github: 'https://github.com/hariharan475',
+        linkedin: 'http://www.linkedin.com/in/hari-haran-73aa29415',
+        email: 'hrihranhariharan@gmail.com',
+        phone: 'tel:+917010300372'
+    },
+    'K.BHARATHAN': {
+        github: 'https://github.com/bharadhank',
+        linkedin: 'http://www.linkedin.com/in/h7bharadhan-k-630603415',
+        email: 'bharadhank544@gmail.com',
+        phone: 'tel:+9190950 81438'
+    },
+    'R.NITHISH KUMAR': {
+        github: 'https://github.com/rnitheshkumar',
+        linkedin: 'https://www.linkedin.com/in/r-nithesh-kumar',
+        email: 'mailto:rnitheshkumar@cirpi.tech',
+        phone: 'tel:+91'
+    },
+    'K.SANTHOSH': {
+        github: 'https://github.com/santhosh-work-11',
+        linkedin: 'https://www.linkedin.com/in/santhosh-k-053091411?utm_source=share_via&utm_content=profile&utm_medium=member_android',
+        email: 'sn11080406@gmail.com',
+        phone: 'tel:+917904369558'
+    },
+    'ITHAYA KUMAR': {
+        github: 'https://github.com/aithayakumar',
+        linkedin: 'https://www.linkedin.com/in/a-ithaya-kumar',
+        email: 'ithayak745@gmail.com',
+        phone: 'tel:+919095081438'
+    },
+    'A.LOKESH': {
+        github: 'https://github.com/lokesh16100105-cell',
+        linkedin: 'https://www.linkedin.com/in/lokesh-a-b1b2b0411?utm_source=share_via&utm_content=profile&utm_medium=member_android',
+        email: 'lokesh16100105@gmail.com',
+        phone: 'tel:+919943156450'
+    },
+    'S.FAZIL': {
+        github: 'https://github.com/fazilfazil0120-jpg',
+        linkedin: '',
+        email: 'fazilfazil0120@gmail.com',
+        phone: 'tel:+918489242618'
+    },
+    'JOHNSON': {
+        github: 'https://github.com/Johnson2k',
+        linkedin: 'https://in.linkedin.com/in/johnson2k',
+        email: 'johnson2009am@gmail.com',
+        phone: 'tel:+918072 668 547'
+    },
+    'BHUVANESWARI': {
+        github: 'https://github.com/bhuvaneshwari',
+        linkedin: 'https://www.linkedin.com/in/bhuvaneshwari',
+        email: 'mailto:bhuvaneshwari@cirpi.tech',
+        phone: 'tel:+919876543218'
+    },
+    'PRIYA': {
+        github: 'https://github.com/priya',
+        linkedin: 'https://www.linkedin.com/in/priya',
+        email: 'mailto:priya@cirpi.tech',
+        phone: 'tel:+919876543219'
+    },
+    'KAVITHA': {
+        github: 'https://github.com/kavitha',
+        linkedin: 'https://www.linkedin.com/in/kavitha',
+        email: 'mailto:kavitha@cirpi.tech',
+        phone: 'tel:+919876543220'
+    }
+};
+
+function configureSocialLinks() {
+    const cards = document.querySelectorAll('.card');
+    cards.forEach(card => {
+        const nameEl = card.querySelector('.profile h2');
+        const links = card.querySelectorAll('.social a');
+        if (!nameEl || links.length < 4) return;
+        const key = nameEl.textContent.trim();
+        const member = memberLinks[key];
+        if (!member) return;
+        links[0].href = member.github;
+        links[0].target = '_blank';
+        links[0].rel = 'noopener noreferrer';
+        links[1].href = member.linkedin;
+        links[1].target = '_blank';
+        links[1].rel = 'noopener noreferrer';
+        links[2].href = member.email;
+        links[3].href = member.phone;
+    });
+}
+
+function submitProject(event) {
+    event.preventDefault();
+    
+    const project = {
+        member: document.getElementById('memberName').value,
+        title: document.getElementById('projectTitle').value,
+        description: document.getElementById('projectDesc').value,
+        tech: document.getElementById('projectTech').value,
+        url: document.getElementById('projectUrl').value,
+        status: document.getElementById('projectStatus').value,
+        date: new Date().toLocaleDateString()
+    };
+    
+    projects.push(project);
+    localStorage.setItem('projects', JSON.stringify(projects));
+    
+    document.getElementById('successMsg').innerText = '✓ Project added successfully!';
+    setTimeout(() => {
+        closeProjectModal();
+    }, 1500);
+}
+
+window.addEventListener('click', function(event) {
+    const modal = document.getElementById('projectModal');
+    if (event.target === modal) {
+        closeProjectModal();
+    }
+});
+
+configureSocialLinks();
+</script>
+
+</body>
+</html>
